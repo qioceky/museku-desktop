@@ -1,0 +1,48 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Pasang dependensi
+        run: npm ci
+      - name: Uji logika inti
+        run: npm test
+      - name: Bangun portable x64
+        run: npm run dist
+      - name: Hitung SHA-256
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -Encoding ascii "dist\$($exe.Name).sha256"
+          Write-Host "$($exe.Name) $($exe.Length) byte sha256=$hash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuseKu-Desktop-portable
+          path: |
+            dist/*.exe
+            dist/*.sha256
+      - name: Terbitkan rilis
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $exe = Get-ChildItem dist\*.exe | Select-Object -First 1
+          gh release create $tag $exe.FullName "dist\$($exe.Name).sha256" --title "MuseKu Desktop $tag" --notes-file .github/release-notes.md

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseKu Desktop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <div>
+      <h1>MuseKu Desktop</h1>
+      <p>Akun Muse terisolasi, tiap akun lewat tunnel VPS-nya sendiri</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="directBadge" class="badge badge-warn" hidden>Mode langsung AKTIF — IP PC terekspos</span>
+    <button id="btnCleanCache" class="btn btn-ghost" type="button">Bersihkan cache</button>
+    <button id="btnCloseAll" class="btn btn-ghost" type="button">Tutup semua Muse</button>
+  </div>
+</header>
+
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+<main class="layout">
+  <section class="panel" aria-labelledby="profilesTitle">
+    <div class="panel-head">
+      <h2 id="profilesTitle">Profil VPS</h2>
+      <button id="btnNewProfile" class="btn btn-small" type="button">+ Profil</button>
+    </div>
+    <div id="profileList" class="stack"></div>
+    <p id="profileEmpty" class="empty" hidden>Belum ada profil VPS. Buat profil, isi host dan kredensial SSH, lalu nyalakan tunnel-nya.</p>
+
+    <form id="profileForm" class="form" autocomplete="off">
+      <h3 id="profileFormTitle">Profil baru</h3>
+      <input type="hidden" id="pfId">
+      <label>Nama profil <input id="pfName" type="text" placeholder="mis. VPS Singapura"></label>
+      <div class="row">
+        <label class="grow">Host / IP VPS <input id="pfHost" type="text" placeholder="203.0.113.10" spellcheck="false"></label>
+        <label class="w-port">Port SSH <input id="pfPort" type="number" min="1" max="65535" value="22"></label>
+      </div>
+      <div class="row">
+        <label class="grow">User SSH <input id="pfUser" type="text" value="root" spellcheck="false"></label>
+        <label class="grow">Cara masuk
+          <select id="pfAuth">
+            <option value="password">Kata sandi</option>
+            <option value="privateKey">Private key</option>
+          </select>
+        </label>
+      </div>
+      <div id="pfPasswordWrap">
+        <label>Kata sandi SSH
+          <input id="pfPassword" type="password" placeholder="Kosongkan bila tidak diubah">
+        </label>
+        <p class="hint" id="pfPasswordHint">Tersimpan terenkripsi DPAPI Windows, tidak pernah plaintext.</p>
+      </div>
+      <div id="pfKeyWrap" hidden>
+        <label>File private key
+          <span class="row">
+            <input id="pfKeyPath" class="grow" type="text" placeholder="C:\kunci\vps.pem" spellcheck="false">
+            <button id="btnPickKey" class="btn" type="button">Pilih…</button>
+          </span>
+        </label>
+        <label>Passphrase kunci (bila ada)
+          <input id="pfPassphrase" type="password" placeholder="Kosongkan bila tidak diubah">
+        </label>
+      </div>
+      <p class="hint" id="pfPinInfo"></p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Simpan profil</button>
+        <button id="btnClearPin" class="btn btn-ghost" type="button" hidden>Hapus pin host key</button>
+        <button id="btnDeleteProfile" class="btn btn-danger-ghost" type="button" hidden>Hapus profil</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="accountsTitle">
+    <div class="panel-head">
+      <h2 id="accountsTitle">Akun Muse</h2>
+      <button id="btnNewAccount" class="btn btn-small" type="button">+ Akun</button>
+    </div>
+    <div id="accountList" class="stack"></div>
+    <p id="accountEmpty" class="empty" hidden>Belum ada akun. Buat akun, tugaskan profil VPS, nyalakan tunnel, lalu Buka daftar.</p>
+
+    <div id="egressBox" class="egress" hidden>
+      <h3 id="egressTitle">Bukti egress</h3>
+      <dl id="egressRows"></dl>
+    </div>
+
+    <form id="settingsForm" class="form">
+      <h3>Pengaturan</h3>
+      <div class="row">
+        <label class="grow">Maks jendela bersamaan
+          <input id="setMaxWindows" type="number" min="1" max="12" value="4">
+        </label>
+        <label class="grow">Auto-tutup idle (menit, 0 = mati)
+          <input id="setIdle" type="number" min="0" max="240" value="10">
+        </label>
+      </div>
+      <label class="check">
+        <input id="setDirect" type="checkbox">
+        <span>Mode langsung — izinkan membuka Muse dari IP PC tanpa tunnel.
+        <strong>Berisiko:</strong> IP asli Anda terlihat oleh Muse.</span>
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Simpan pengaturan</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
