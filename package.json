@@ -1,0 +1,51 @@
+{
+  "author": "xeyaro",
+  "build": {
+    "appId": "id.museku.desktop",
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/ssh2/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "portable": {
+      "artifactName": "MuseKu-Desktop-${version}-portable.${ext}"
+    },
+    "productName": "MuseKu Desktop",
+    "win": {
+      "artifactName": "MuseKu-Desktop-${version}-portable.${ext}",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "portable"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "socks": "^2.8.11",
+    "ssh2": "^1.17.0"
+  },
+  "description": "Pengelola akun Muse di Windows dengan tunnel SSH VPS per akun",
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT",
+  "main": "src/main/main.js",
+  "name": "museku-desktop",
+  "scripts": {
+    "dist": "electron-builder --win portable --x64",
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "version": "0.1.0"
+}
